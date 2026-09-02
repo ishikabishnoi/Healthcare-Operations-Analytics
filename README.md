@@ -6,110 +6,109 @@
 
 ## Project Overview
 
-This project analyzes a Kaggle hospital operations dataset (500 cases, 21 dimensions) to identify revenue drivers, patient complexity patterns, and provider efficiency metrics. The analysis reveals actionable insights about how case complexity (CMI), patient type, and procedural mix influence hospital revenue and resource allocation.
+This project analyzes a synthetic hospital operations dataset containing 500 records and 21 features to identify revenue patterns, patient complexity, provider workload, payer concentration, and operational performance.
 
 **Dataset Source**: [Kaggle - Hospital Operations Dataset](https://www.kaggle.com/datasets/amitbakde/hospital-operations-dataset)
 
-**Dataset Size:** 500 patient cases | 12 months (Feb 2025 - Nov 2025) | 21 features | ~$4.5M total revenue
+**Dataset Size:** 500 records | 498 unique case numbers | 12 months (Jan–Dec 2025) | 21 features | $8.52M total revenue
 
 ---
 
 ## Key Findings
 
 ### Revenue Drivers
-- **Surgical cases are 3% more revenue-dense** than medical cases despite lower volume (Surgical avg: $20,750/case vs Medical: $14,567/case)
-- **Consultants generate highest avg revenue** per patient ($15,100), despite lower caseload than Specialists
-- **General Surgery specialty dominates** ($1.36M total, $19,386/case), followed by Orthopedic Surgery ($19,071/case)
-- **PureWin Insurance** contributes 31% of total revenue (211 cases, $3.51M), but **TotalHealth has highest per-case value** ($16,880/case)
+
+- **Surgical cases generated 42.6% higher average revenue** than medical cases ($20,766 vs $14,567 per record).
+- Medical cases generated slightly higher total revenue ($4.37M) than surgical cases ($4.15M) because of their higher volume.
+- **Consultants generated the highest average revenue** among doctor types at $19,137 per record.
+- **General Surgery generated the highest total specialty revenue** at $1.36M, followed by Orthopaedics at $1.33M.
+- **Nephrology recorded the highest average specialty revenue** at $20,645 per record.
+- **PureWin Insurance contributed 41.2% of total revenue** through 211 records, while TotalHealth generated the highest average revenue at $21,342 per record.
 
 ### Patient Complexity Patterns
-- **Case complexity (CMI) doesn't align with workload**: Consultants and GPs handle similar avg CMI (1.04) despite 3.5x patient volume difference (204 vs 58)
-- **Dr. Omar Khalid** manages fewest patients but **highest avg CMI** (1.16)—indicator of specialized, complex caseload
-- **Family Medicine specialty** (27 cases) has **highest avg CMI** (1.12), suggesting concentration of complex cases despite low volume
-- **Self-Pay Corporate patients have 4% higher complexity** (avg CMI 1.06) vs Nextcare (1.02), despite smaller volume
 
-### Length of Stay (LOS) Reality Check
-- **LOS is NOT a complexity proxy**: Average LOS stays flat at ~2 days regardless of severity level
-- **Outpatients have 0 LOS** even at highest severity, confirming case_type is the primary driver (IP vs OP)
-- **Longer stays ≠ higher revenue**: Highest LOS categories (8+ days) show **lower avg revenue** than 2-4 day cases
-  - *Implication*: Length of stay may indicate complications/inefficiency, not value
+- Consultants and GPs handled records with similar average CMI values of approximately 1.04 despite a large difference in workload.
+- **Dr. Omar Khalid** handled 27 records and had the highest average CMI at approximately 1.06.
+- **Family Medicine** had the highest average specialty CMI at approximately 1.06.
+- **Self-Pay Corporate** had the highest average payer-level CMI at approximately 1.06, compared with 1.02 for Nextcare Insurance.
+- CMI and revenue had a modest positive correlation of approximately 0.24.
 
-### Discharge Efficiency
-- **262/500 records** have discharge timing data (only inpatients)
-- **52% discharged before noon**, suggesting operational maturity in morning discharge protocols (reduces turnaround)
+### Length of Stay and Severity
+
+- LOS and revenue had a strong positive correlation of approximately **0.77** in this dataset.
+- Average revenue generally increased from short-stay to longer-stay records, although the pattern was not perfectly linear across every LOS value.
+- Revenue and severity had almost no linear correlation at approximately **0.02**.
+- Average LOS ranged from approximately **1.11 to 1.49 days** across severity levels when all case types were included.
+- Case type strongly influenced LOS: outpatient records had zero LOS, day-care records had one-day LOS, and inpatient records had longer stays.
+
+### Discharge Timing
+
+- Discharge-time information was available for 262 of the 500 records.
+- Of those records, **121 (46.2%)** were marked as discharged before noon and **141 (53.8%)** were marked as not discharged before noon.
+- Discharge-time records were present across inpatient, day-care, and outpatient cases.
 
 ---
 
 ## Dashboard
 
-<img width="1311" height="735" alt="Screenshot (311)" src="https://github.com/user-attachments/assets/526ced53-6cd7-4fb4-9317-0eb2f3157c59" />
+<img width="1311" height="735" alt="Healthcare Operations Analysis Dashboard" src="https://github.com/user-attachments/assets/526ced53-6cd7-4fb4-9317-0eb2f3157c59" />
+
+> **Note:** The notebook and Power BI template were built using an earlier version of the dataset containing `Date` and `BirthYear` columns. The current Kaggle version uses `Month` and `DOB`, so the source columns must be aligned before rerunning the complete workflow.
+
+---
 
 ## Technical Stack
 
 | Layer | Tool | Purpose |
 |-------|------|---------|
-| **Data Ingestion** | Python (Pandas) | CSV parsing, cleaning, exploration |
-| **Data Pipeline** | SQLAlchemy + PyMySQL | Secure credential handling, bulk load to MySQL |
-| **Database** | MySQL | Normalized schema, indexed queries |
-| **Analytics** | SQL | Dimensional analysis, aggregations, correlation |
-| **Visualization** | Power BI | Interactive dashboards, stakeholder reporting |
+| **Data Exploration** | Python, Pandas | Data inspection, cleaning, transformation, and correlation analysis |
+| **Data Pipeline** | SQLAlchemy, PyMySQL | Transferring the prepared dataframe into MySQL |
+| **Database** | MySQL | Storing and querying the healthcare data |
+| **Analytics** | SQL | Aggregation and analysis across operational dimensions |
+| **Visualization** | Power BI | Interactive dashboard and stakeholder reporting |
 
 ---
 
-## How to Use This Repository
+## Insights
 
-1. **EDA & Data Cleaning**: `info-about-hospital.ipynb` — See the full data exploration, missing value handling, and feature engineering logic
-2. **SQL Queries**: Review individual `.sql` files for specific analytical questions (CMI patterns, revenue drivers, LOS correlation, etc.) — each file contains documented insights
-3. **Database Schema**: `healthcareOperations.sql` — Reference schema for normalization and indexing strategy
-4. **Dashboard**: `healthcare_op_dashboard.pbix` — Open in Power BI for interactive exploration by doctor, specialty, payer, and date range
-5. **Key Findings**: See "Key Findings" section above for high-level takeaways and business implications
+### Revenue and Services
 
----
+1. Surgical records generated considerably higher average revenue, while medical records generated slightly higher total revenue because of their larger volume.
+2. General Surgery and Orthopaedics were the largest specialties by total revenue.
+3. Nephrology had the highest average revenue per record.
+4. PureWin represented the largest revenue concentration among insurance payers.
 
-## Insights & Recommendations
+### Provider and Patient Complexity
 
-### For Hospital Operations
-1. **Prioritize Surgical Services**: Higher revenue per case justifies investment. Consider capacity expansion.
-2. **Monitor LOS Outliers**: 8+ day stays correlate with lower revenue—investigate root causes (complications, billing delays, discharge planning gaps).
-3. **Consultant Utilization**: Consultants drive highest avg revenue but handle fewest cases—consider referral pathways to increase volume.
-4. **Family Medicine & Nephrology**: Both show high CMI/complexity but lower total revenue—opportunity for premium pricing or case bundling.
+1. Provider workload did not necessarily correspond with average patient complexity.
+2. Family Medicine and Dr. Omar Khalid had the highest average CMI, although both were based on relatively small record counts.
+3. Severity had little direct relationship with revenue in this generated dataset.
 
-### For Revenue Cycle Management
-1. **Insurance Payer Negotiation**: PureWin dominates volume; TotalHealth dominates per-case value. Differentiate contracts by payer mix.
-2. **Self-Pay Strategy**: Self-Pay Corporate has highest CMI (1.06) but limited volume (27 cases). Consider targeted outreach.
+### Length of Stay
 
-### For Further Analysis
-- **Seasonal trends**: Explore Feb–Nov data for demand forecasting (staff scheduling)
-- **Doctor performance**: Efficiency metrics (cases/month, avg revenue, complexity blend) for incentive programs
-- **Discharge timing**: 52% morning discharge rate—is this by design or bottleneck? Track by specialty/doctor.
+1. LOS and revenue were strongly associated, but this relationship was heavily influenced by case type.
+2. The available data cannot establish whether longer stays caused higher revenue.
+3. Cost and outcome information would be required to evaluate whether longer stays were operationally beneficial or inefficient.
 
 ---
-
-## Limitations & Next Steps
 
 ### Data Limitations
-- **12-month snapshot**: No multi-year trend analysis for seasonality, growth, or structural changes
-- **Dummy dataset**: Generated data; real hospital data would include complications, readmissions, quality metrics
-- **No cost data**: Revenue without cost data limits profitability analysis
 
-### Next Steps
-1. **Predictive modeling**: Build LOS prediction model using features (severity, specialty, age, payer)
-2. **Cohort analysis**: Track patient outcomes over time (readmissions within 30 days, etc.)
-3. **Time-series forecasting**: Forecast revenue/demand for next quarter using historical trends
-4. **Sentiment analysis**: If discharge feedback data available, correlate satisfaction with LOS/revenue
-
----
-
-## Contact & Attribution
-
-This project demonstrates:
-- **Data pipeline architecture** (CSV → Pandas → MySQL → BI)
-- **SQL analytics** (dimensional analysis, correlation investigation)
-- **Business acumen** (recognizing revenue drivers, operational bottlenecks)
-- **Communication** (documented insights, strategic recommendations)
+- The dataset is synthetically generated and does not represent a real hospital.
+- The analysis contains 500 records but only 498 unique case numbers.
+- No separate patient identifier is available.
+- Revenue is provided without cost data, preventing profitability analysis.
+- Clinical outcomes, complications, readmissions, staffing, and occupancy data are unavailable.
+- Discharge-time completeness varies across case types.
+- Relationships in the data should not be interpreted as causal.
 
 ---
 
-## 🤝 Questions or Suggestions?
+## Skills Demonstrated
 
-Found a better approach? Spotted an insight? Open an issue or reach out. Happy to discuss.
+- Python and Pandas for data exploration and cleaning
+- MySQL and SQL for operational analysis
+- Power BI for dashboard development
+- Revenue, CMI, LOS, payer, provider, and specialty analysis
+- Data validation and interpretation
+- Identifying limitations and avoiding causal overclaims
